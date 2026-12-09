@@ -6,7 +6,8 @@ from scheil import simulate_scheil_solidification, simulate_equilibrium_solidifi
 from fixtures import select_database, load_database
 
 
-def test_scheil_solidification_matches_exact_solution_for_pure_solids():
+@pytest.mark.parametrize("adaptive", [True, False])
+def test_scheil_solidification_matches_exact_solution_for_pure_solids(adaptive):
     """Scheil solidification with pure-element solids and an ideal liquid should match the exact solution at every step"""
     entropy_of_fusion = 10.0
     melting_temperatures = {'A': 1000.0, 'B': 900.0, 'C': 850.0}
@@ -48,7 +49,7 @@ def test_scheil_solidification_matches_exact_solution_for_pure_solids():
         solid_amounts = {solid_phases[el]: x0[el] - fraction_liquid * x_liquid[el] for el in x0}
         return forming, fraction_liquid, x_liquid, solid_amounts
 
-    sol_res = simulate_scheil_solidification(dbf, ['A', 'B', 'C'], ['ALPHA', 'BETA', 'GAMMA', 'LIQUID'], {v.X('B'): x0['B'], v.X('C'): x0['C']}, 710, step_temperature=5)
+    sol_res = simulate_scheil_solidification(dbf, ['A', 'B', 'C'], ['ALPHA', 'BETA', 'GAMMA', 'LIQUID'], {v.X('B'): x0['B'], v.X('C'): x0['C']}, 710, step_temperature=5, adaptive=adaptive)
 
     # skip the initial liquid and the final eutectic point
     for k in range(1, len(sol_res.temperatures) - 1):

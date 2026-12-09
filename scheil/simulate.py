@@ -198,9 +198,9 @@ def simulate_scheil_solidification(dbf, comps, phases, composition,
     # TODO: the initial custom outputs may not be the same shape (on the inner values) as the usual outputs
     custom_outputs = {str(out): [np.nan] for out in output}
 
+    eq_kwargs.setdefault('calc_opts', {})
     if adaptive:
         dof_dict = {phase_name: list(map(len, mod.constituents)) for phase_name, mod in models.items()}
-        eq_kwargs.setdefault('calc_opts', {})
         # TODO: handle per-phase/unpackable points and pdens
         if 'points' not in eq_kwargs['calc_opts']:
             if verbose:
@@ -410,9 +410,9 @@ def simulate_equilibrium_solidification(dbf, comps, phases, composition,
     conds.update(composition)
 
 
+    eq_kwargs.setdefault('calc_opts', {})
     if adaptive:
         dof_dict = {phase_name: list(map(len, mod.constituents)) for phase_name, mod in models.items()}
-        eq_kwargs.setdefault('calc_opts', {})
         # TODO: handle per-phase/unpackable points and pdens
         if 'points' not in eq_kwargs['calc_opts']:
             # construct a points dict for the user
