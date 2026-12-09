@@ -132,7 +132,7 @@ def _update_phase_compositions(phase_compositions: Mapping[PhaseName, Mapping[st
 def simulate_scheil_solidification(dbf, comps, phases, composition,
                                    start_temperature, step_temperature=1.0,
                                    liquid_phase_name='LIQUID', eq_kwargs=None,
-                                   stop=0.0001, verbose=False, adaptive=True,
+                                   stop=0.0001, verbose=False, adaptive=False,
                                    output: list[str | ComputableProperty] | None = None,
                                    ):
     """Perform a Scheil-Gulliver solidification simulation.
@@ -159,8 +159,10 @@ def simulate_scheil_solidification(dbf, comps, phases, composition,
     stop: Optional[float]
         Stop when the phase fraction of liquid is below this amount.
     adaptive: Optional[bool]
-        Whether to add additional points near the equilibrium points at each
-        step. Only takes effect if ``points`` is in the eq_kwargs dict.
+        Whether to sample each phase at ``pdens`` of ``eq_kwargs['calc_opts']`` and to add samples near the
+        equilibrium site fractions to these points at each step. Defaults to False: pycalphad minimizes the grid
+        points of each phase that have the largest driving forces at the chemical potentials of each step, so the
+        starting grid of pycalphad finds the equilibria that adaptive sampling finds.
     output: list[str | ComputableProperty] | None,
         List of PyCalphad computable properties to access (via ``Workspace.get()``)
         at each temperature. For Scheil simulations, the outputs will contain
@@ -348,7 +350,7 @@ def simulate_scheil_solidification(dbf, comps, phases, composition,
 
 def simulate_equilibrium_solidification(dbf, comps, phases, composition,
                                         start_temperature, step_temperature=1.0,
-                                        liquid_phase_name='LIQUID', adaptive=True, eq_kwargs=None,
+                                        liquid_phase_name='LIQUID', adaptive=False, eq_kwargs=None,
                                         binary_search_tol=0.1,
                                         verbose=False, output: list[str | ComputableProperty] | None = None):
     """
@@ -376,8 +378,10 @@ def simulate_equilibrium_solidification(dbf, comps, phases, composition,
     binary_search_tol : float
         Stop the binary search when the difference between temperatures is less than this amount.
     adaptive: Optional[bool]
-        Whether to add additional points near the equilibrium points at each
-        step. Only takes effect if ``points`` is in the eq_kwargs dict.
+        Whether to sample each phase at ``pdens`` of ``eq_kwargs['calc_opts']`` and to add samples near the
+        equilibrium site fractions to these points at each step. Defaults to False: pycalphad minimizes the grid
+        points of each phase that have the largest driving forces at the chemical potentials of each step, so the
+        starting grid of pycalphad finds the equilibria that adaptive sampling finds.
     output: list[str | ComputableProperty] | None
         List of PyCalphad computable properties to access (via ``Workspace.get()``)
         at each temperature. In equilibrium solidification simulations, the
