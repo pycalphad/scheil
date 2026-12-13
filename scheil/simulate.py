@@ -8,7 +8,6 @@ from pycalphad.codegen.phase_record_factory import PhaseRecordFactory
 from pycalphad.core.utils import instantiate_models, unpack_species, filter_phases
 from pycalphad.property_framework import ComputableProperty
 from .solidification_result import SolidificationResult, PhaseName
-from .utils import get_phase_amounts
 from .ordering import create_ordering_records, rename_disordered_phases, _wks_ordering_rename_map
 
 
@@ -138,7 +137,6 @@ def simulate_scheil_solidification(dbf, comps, phases, composition,
     if 'models' not in eq_kwargs:
         eq_kwargs['models'] = instantiate_models(dbf, comps, phases)
         eq_kwargs['phase_record_factory'] = PhaseRecordFactory(dbf, comps, [v.N, v.P, v.T], eq_kwargs['models'])
-    models = eq_kwargs['models']
     if output is None:
         output = []
     filtered_disordered_phases = {ord_rec.disordered_phase_name for ord_rec in ordering_records}
@@ -332,7 +330,6 @@ def simulate_equilibrium_solidification(dbf, comps, phases, composition,
     if 'models' not in eq_kwargs:
         eq_kwargs['models'] = instantiate_models(dbf, comps, phases)
         eq_kwargs['phase_record_factory'] = PhaseRecordFactory(dbf, comps, [v.N, v.P, v.T], eq_kwargs['models'])
-    models = eq_kwargs['models']
     if output is None:
         output = []
     custom_outputs = {str(out): [] for out in output}

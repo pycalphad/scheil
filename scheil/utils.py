@@ -1,6 +1,3 @@
-import numpy as np
-
-
 def get_phase_amounts(eq_phases, phase_fractions, all_phases):
     """Return the phase fraction for each phase in equilibrium
 
