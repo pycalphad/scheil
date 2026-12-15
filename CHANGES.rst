@@ -4,7 +4,7 @@ Release Notes
 
 Unreleased
 ==========
-* Remove adaptive sampling. PyCalphad refines the compositions of the phases at each equilibrium, so the ``adaptive`` argument is deprecated and has no effect.
+* Remove adaptive sampling. PyCalphad refines the compositions of the phases at each equilibrium, so the ``adaptive`` argument is deprecated and has no effect (:issue:`67`)
 
 0.3.0 (2025-11-03)
 ==================
