@@ -2,10 +2,32 @@
 Release Notes
 =============
 
-Unreleased
-==========
-* Remove adaptive sampling. PyCalphad refines the compositions of the phases at each equilibrium, so the ``adaptive`` argument is deprecated and has no effect (:issue:`67`)
-* Require PyCalphad 0.13 or later (:issue:`67`)
+0.4.0 (2026-12-26)
+==================
+
+Improvements
+------------
+
+* Support the new solver core of PyCalphad 0.13 that refines the compositions of the phases at each equilibrium. scheil no longer adds points near the equilibrium site fractions at each temperature step (adaptive sampling) because PyCalphad 0.13 finds the equilibrium compositions without these points. Without adaptive sampling, Scheil solidification simulations are 1.5-1.8x faster and equilibrium solidification simulations are 1.7-2x faster (:user:`bocklund` - :issue:`67`)
+* Fix the documentation build, and show the correct version of scheil in the documentation on Read the Docs (:user:`bocklund` - :issue:`48`, :issue:`49`)
+
+Bug fixes
+---------
+
+* Fix the fraction of solid in Scheil solidification simulations when more than one solid phase forms in a temperature step, e.g. at a eutectic. The fraction of solid was too low, and the amounts of the solid phases depended on the order of the phases. Thanks to :user:`BRZ1028` for the detailed report and the suggested fix (:user:`bocklund` - :issue:`64`, :issue:`65`)
+* ``simulate_scheil_solidification`` and ``simulate_equilibrium_solidification`` raise a ``ValueError`` when the liquid is not stable at the starting temperature. Previously, these simulations returned results that did not start from a liquid (:user:`bocklund` - :issue:`62`)
+* Fix the ``LookupError`` from ``import scheil`` when scheil is installed from a Git URL, e.g. ``pip install git+https://github.com/pycalphad/scheil.git`` (:user:`bocklund` - :issue:`57`)
+* Fix ``simulate_scheil_solidification`` raising ``KeyError: 'calc_opts'`` when ``adaptive=False`` and ``eq_kwargs`` has no ``calc_opts`` (:user:`bocklund` - :issue:`67`)
+
+Deprecations
+------------
+
+* The ``adaptive`` argument of ``simulate_scheil_solidification`` and ``simulate_equilibrium_solidification`` is deprecated and has no effect, and passing it gives a ``DeprecationWarning``. ``scheil.utils.local_sample`` is removed (:user:`bocklund` - :issue:`67`)
+
+Dependencies
+------------
+
+* Require PyCalphad 0.13 or later. ``import scheil`` raises an ``ImportError`` for scheil 0.3.0 with PyCalphad 0.13, because PyCalphad 0.13 removes private functions that scheil 0.3.0 imports (:user:`bocklund` - :issue:`67`)
 
 0.3.0 (2025-11-03)
 ==================
