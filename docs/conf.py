@@ -45,9 +45,12 @@ extensions = [
 numpydoc_class_members_toctree = True
 numpydoc_show_class_members = False
 
-# Allows for specifying ":issue:`123`" to link to GitHub.
+# Allows for specifying ":issue:`123`" and ":user:`username`" to link to GitHub.
 # https://www.sphinx-doc.org/en/master/usage/extensions/extlinks.html
-extlinks = {'issue': ('https://github.com/pycalphad/scheil/issues/%s', 'issue %s')}
+extlinks = {
+    'issue': ('https://github.com/pycalphad/scheil/issues/%s', 'issue %s'),
+    'user': ('https://github.com/%s', '@%s'),
+}
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']

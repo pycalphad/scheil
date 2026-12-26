@@ -15,7 +15,8 @@ Replace their values with the last public release's version number and the new v
 #. ``git pull`` to make sure you haven't missed any last-minute commits. **After this point, nothing else is making it into this version.**
 #. ``pytest`` to ensure that all tests pass locally.
 #. ``sphinx-apidoc -f -H 'API Documentation' -o docs/api/ scheil`` to regenerate the API documentation.
-#. Update ``CHANGES.rst`` with a human-readable list of changes since the last commit.
+#. In ``CHANGES.rst``, rename the ``Unreleased`` heading to ``0.2 (YYYY-MM-DD)`` with the release date.
+#. Check that ``CHANGES.rst`` has an entry for each pull request since the last version. Add the entries that are missing.
    ``git log --oneline --no-decorate --color 0.1^..master`` can be used to list the changes since the last version.
 #. ``git add docs/api CHANGES.rst`` to stage the updated documentation.
 #. ``git commit -m "REL: 0.2"`` to commit the changes.
