@@ -2,6 +2,11 @@
 Release Notes
 =============
 
+Unreleased
+==========
+* Remove adaptive sampling. PyCalphad refines the compositions of the phases at each equilibrium, so the ``adaptive`` argument is deprecated and has no effect (:issue:`67`)
+* Require PyCalphad 0.13 or later (:issue:`67`)
+
 0.3.0 (2025-11-03)
 ==================
 * Better support for the PyCalphad Workspace API, which allows for requesting custom Workspace property outputs for both Scheil and equilibrium solidification. Note that these may require post-processing to use meaningfully. (:issue:`39`)
