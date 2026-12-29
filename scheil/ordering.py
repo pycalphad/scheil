@@ -11,7 +11,6 @@ information about the ordered and disordered phase.
 from dataclasses import dataclass
 from typing import Sequence
 import itertools
-from collections import defaultdict
 import numpy as np
 import xarray as xr
 from pycalphad import Workspace
@@ -53,7 +52,7 @@ class OrderingRecord:
 
 
 def create_ordering_records(dbf, comps, phases) -> list[OrderingRecord]:
-    """Return a dictionary with the sublattice degrees of freedom and equivalent
+    """Return ordering records with the sublattice degrees of freedom and equivalent
     sublattices for order/disorder phases
 
     Parameters
@@ -70,28 +69,30 @@ def create_ordering_records(dbf, comps, phases) -> list[OrderingRecord]:
 
     Notes
     -----
-    Phases which should be checked for ordered/disordered configurations are
-    determined heuristically for this script.
-
-    The heuristic for a phase satisfies the following:
-    1. The phase is the ordered part of an order-disorder model
-    2. The equivalent sublattices have all the same number of elements
+    In a partitioned model, ordering splits the first (substitutional)
+    sublattice of the disordered phase. Its parts need not have equal site
+    ratios. Interstitial sublattices do not participate in ordering.
     """
     species = unpack_species(dbf, comps)
     ordering_records = []
     for phase_name in phases:
         phase_obj = dbf.phases[phase_name]
         if phase_name == phase_obj.model_hints.get('ordered_phase', ''):
-            # This phase is active and modeled with an order/disorder model.
-            dof = [len(subl.intersection(species)) for subl in phase_obj.constituents]
-            # Define the symmetrically equivalent sublattices as any sublattices
-            # TODO: the heuristic here is simple and incorrect for cases like L1_2.
-            # that have the same site ratio. Create a {site_ratio: [subl idx]} dict
-            site_ratio_idxs = defaultdict(lambda: [])
-            for subl_idx, site_ratio in enumerate(phase_obj.sublattices):
-                site_ratio_idxs[site_ratio].append(subl_idx)
-            equiv_sublattices = list(site_ratio_idxs.values())
-            ordering_records.append(OrderingRecord(phase_name, phase_obj.model_hints['disordered_phase'], dof, equiv_sublattices))
+            disordered_name = phase_obj.model_hints['disordered_phase']
+            disordered = dbf.phases[disordered_name]
+            substitutional = disordered.constituents[0].intersection(species)
+            interstitial = [subl.intersection(species) for subl in disordered.constituents[1:]]
+            dof = []
+            ordering_idxs = []
+            for idx, subl in enumerate(phase_obj.constituents):
+                active = subl.intersection(species)
+                if active not in interstitial:
+                    # PyCalphad extends each ordering sublattice to include
+                    # all active substitutional species of the disordered phase.
+                    active = active.union(substitutional)
+                    ordering_idxs.append(idx)
+                dof.append(len(active))
+            ordering_records.append(OrderingRecord(phase_name, disordered_name, dof, [ordering_idxs]))
     return ordering_records
 
 
